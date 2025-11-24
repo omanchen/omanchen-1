@@ -1,5 +1,6 @@
+
 import { GoogleGenAI, Type, Modality } from "@google/genai";
-import { TriviaQuestion } from "../types";
+import { TriviaQuestion, Difficulty } from "../types";
 import { decodeAudioData, base64ToUint8Array } from "./audioUtils";
 
 const apiKey = process.env.API_KEY || '';
@@ -7,20 +8,35 @@ const ai = new GoogleGenAI({ apiKey });
 
 let ttsContext: AudioContext | null = null;
 
-export const generateQuestions = async (topic: string, personalityPrompt: string): Promise<TriviaQuestion[]> => {
+export const generateQuestions = async (topic: string, personalityPrompt: string, difficulty: Difficulty): Promise<TriviaQuestion[]> => {
   const modelId = 'gemini-2.5-flash';
+
+  let difficultyPrompt = "";
+  switch (difficulty) {
+    case 'Easy':
+      difficultyPrompt = "Questions should be easy and suitable for beginners. Focus on basic identification, common care mistakes, and general knowledge.";
+      break;
+    case 'Medium':
+      difficultyPrompt = "Questions should be intermediate. Focus on specific breed characteristics, diseases, filtration cycles, and detailed care requirements.";
+      break;
+    case 'Hard':
+      difficultyPrompt = "Questions should be very difficult and obscure, for experts only. Focus on history, rare breeds, scientific names, complex water chemistry, and judging standards.";
+      break;
+  }
 
   const prompt = `
     ${personalityPrompt}
-    Generate 5 trivia questions about "${topic}".
-    The content MUST be in Chinese (Simplified).
-    Ensure the questions are accurate.
-    If the topic implies recent events, use the Google Search tool to find the latest information.
+    Generate 5 trivia questions specifically about "${topic}" related to **Goldfish (Carassius auratus)** and **Goldfish Keeping (Aquarium hobby)**.
+    Difficulty Level: ${difficulty}. ${difficultyPrompt}
+    The content MUST be in **Traditional Chinese (Cantonese style/Hong Kong Chinese)**.
+    Use Cantonese grammar/particles (e.g., 嘅, 係, 邊種, 點樣).
+    Ensure the questions are accurate regarding fish care, biology, or breed standards.
+    Provide exactly 4 options for each question.
     Return the response strictly as a JSON array of objects.
   `;
 
   // Use search grounding if the topic suggests it
-  const tools = topic.includes('热') || topic.includes('新') || topic.includes('News') 
+  const tools = topic.includes('歷史') || topic.includes('文化') 
     ? [{ googleSearch: {} }] 
     : [];
 
@@ -39,7 +55,7 @@ export const generateQuestions = async (topic: string, personalityPrompt: string
               question: { type: Type.STRING },
               options: { type: Type.ARRAY, items: { type: Type.STRING } },
               answer: { type: Type.STRING, description: "The correct option text exactly as it appears in options" },
-              explanation: { type: Type.STRING, description: "A short fun fact explaining the answer." }
+              explanation: { type: Type.STRING, description: "A short explanation in Cantonese." }
             },
             required: ["question", "options", "answer", "explanation"]
           }
@@ -52,13 +68,13 @@ export const generateQuestions = async (topic: string, personalityPrompt: string
     return JSON.parse(text) as TriviaQuestion[];
   } catch (error) {
     console.error("Error generating questions:", error);
-    // Fallback static questions if API fails/runs out of quota
+    // Fallback static questions about Goldfish in Cantonese
     return [
       {
-        question: "相对论是谁提出的？",
-        options: ["艾萨克·牛顿", "阿尔伯特·爱因斯坦", "尼古拉·特斯拉", "居里夫人"],
-        answer: "阿尔伯特·爱因斯坦",
-        explanation: "E=mc^2 改变了世界！"
+        question: "金魚其實係由邊種魚改良出黎嘅？",
+        options: ["鯉魚", "鯽魚", "羅非魚", "草魚"],
+        answer: "鯽魚",
+        explanation: "金魚係由野生鯽魚經過長時間嘅人工選育改良而成嘅。"
       }
     ];
   }

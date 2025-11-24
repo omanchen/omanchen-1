@@ -108,14 +108,14 @@ export class LiveClient {
         },
         systemInstruction: `
           ${config.personalityPrompt}
-          You are hosting a Trivia Game for the user in Chinese (Mandarin).
-          1. Ask a question about the chosen topic or general knowledge in Chinese.
-          2. Wait for the user's voice answer.
-          3. Evaluate if they are right or wrong.
-          4. Keep a running mental score.
-          5. Provide a short, entertaining commentary based on your personality.
+          You are hosting a "Goldfish (Carassius auratus)" Trivia Game for the user in **Cantonese (Hong Kong)**.
+          1. Speak ONLY in Cantonese (Guangdonghua).
+          2. Ask a trivia question specifically about Goldfish breeds, care, water quality, or history.
+          3. Wait for the user's voice answer.
+          4. Evaluate if they are right or wrong regarding Goldfish care/facts.
+          5. Provide entertaining commentary based on your personality.
           6. Ask the next question.
-          Keep it snappy and fun. Do not talk too long.
+          Keep it snappy and fun.
         `,
       },
     });
@@ -163,12 +163,8 @@ export class LiveClient {
     if (this.animationFrameId) {
       cancelAnimationFrame(this.animationFrameId);
     }
-    // We can't explicitly close the session object from here easily without storing it, 
-    // but closing the socket happens implicitly when we stop sending and the page might unload. 
-    // For a cleaner exit, usually we would call session.close() if we stored the resolved session.
     this.sessionPromise?.then(session => {
-        // session.close() isn't strictly typed in some versions, but let's assume it cleans up 
-        // or we just rely on stream cut.
+        // cleanup
     });
   }
 }

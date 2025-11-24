@@ -1,3 +1,4 @@
+
 export interface TriviaQuestion {
   question: string;
   options: string[];
@@ -11,6 +12,8 @@ export enum GameMode {
   LIVE = 'LIVE',       // Real-time Voice Conversation
   GAME_OVER = 'GAME_OVER'
 }
+
+export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 
 export interface Personality {
   id: string;
