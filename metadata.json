@@ -1,0 +1,7 @@
+{
+  "name": "TriviaAI: Dynamic Host",
+  "description": "A next-gen trivia game featuring an AI host with customizable personalities, real-time voice interaction, and search-grounded questions.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
